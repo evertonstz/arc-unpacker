@@ -457,7 +457,9 @@ struct InstallArgs {
 fn install(a: InstallArgs) -> Result<()> {
     let abs = |p: &PathBuf| std::path::absolute(p).unwrap_or_else(|_| p.clone());
     let (repack, target) = (abs(&a.repack), abs(&a.target));
-    if !a.no_elevate && !a.dry_run && !arc_unpack::guard::is_elevated() {
+    // (Not when Global\ objects can be created anyway, as under Wine, which never elevates:
+    // there the relaunch would only move the install to a console window of its own.)
+    if !a.no_elevate && !a.dry_run && !arc_unpack::guard::can_create_global_objects() {
         // The repack's codecs commonly need admin rights (Global\ shared memory), like setup.exe.
         println!("Requesting administrator rights (the repack's codecs need them)...");
         let mut args = vec!["install".to_string(), repack.display().to_string(), target.display().to_string()];

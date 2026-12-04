@@ -206,8 +206,9 @@ pub fn run(archives: Vec<Archive>, cfg: &Config, opts: &Options, sink: &Sink) ->
     }
 
     // Without administrator rights these codecs can't create their shared memory: they fail, and
-    // their helper processes wait forever. Stop before starting any.
-    if !crate::guard::is_elevated() {
+    // their helper processes wait forever. Stop before starting any. (Under Wine no rights are
+    // needed: guard::can_create_global_objects.)
+    if !crate::guard::can_create_global_objects() {
         let needs = codecs_needing_admin(&jobs, cfg);
         ensure!(
             needs.is_empty(),

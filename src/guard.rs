@@ -55,6 +55,23 @@ mod imp {
         }
     }
 
+    /// True when this process may create objects in the Global\ namespace, as the repack codecs
+    /// that hard-code "Global\" names do: Windows lets only holders of SeCreateGlobalPrivilege
+    /// (administrators, services) do it. Tried, not inferred from the token: under Wine the token
+    /// is never elevated, yet Global\ objects can be created (Wine doesn't check the privilege).
+    pub fn can_create_global_objects() -> bool {
+        use windows_sys::Win32::System::Memory::{CreateFileMappingW, PAGE_READWRITE};
+        let name: Vec<u16> = format!("Global\\arc-unpack-probe-{}", std::process::id()).encode_utf16().chain([0]).collect();
+        unsafe {
+            let h = CreateFileMappingW(-1isize as HANDLE, std::ptr::null(), PAGE_READWRITE, 0, 1, name.as_ptr());
+            if h.is_null() {
+                return false;
+            }
+            windows_sys::Win32::Foundation::CloseHandle(h);
+            true
+        }
+    }
+
     /// True when running with an elevated (administrator) token.
     pub fn is_elevated() -> bool {
         use windows_sys::Win32::Security::{GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation};
@@ -774,6 +791,9 @@ mod imp {
         false
     }
     pub fn is_elevated() -> bool {
+        false
+    }
+    pub fn can_create_global_objects() -> bool {
         false
     }
     pub fn dismiss_codec_dialogs() -> Vec<String> {
