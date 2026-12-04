@@ -25,6 +25,7 @@
 - **Add a bonus or language pack later:** untick the base game, set **To** to the game's folder and press **Add to installed game**. The main `.bin` files needn't be there any more, and it works whichever installer put the game there.
 - **Short on RAM:** tick **Limit RAM to** and set how many GB the install may use. It's slower.
 - **From a terminal:** `arc-unpack install "<repack>" "<folder>"`. `arc-unpack script "<repack>"` lists every step a repack takes, without installing it.
+- **On Linux:** the command line runs under Wine, without a display: see [docs/LINUX.md](docs/LINUX.md).
 
 > Use it only on archives you have the right to extract.
 
@@ -51,6 +52,7 @@ $env:ARC_UNPACK_TEST_UNARC_DLL = '<a repack's unarc.dll>'; cargo test --release 
 ```
 
 Requires Rust 1.95+ with the `x86_64-pc-windows-msvc` and `i686-pc-windows-msvc` targets, and the MSVC build tools.
+On Linux or macOS, `./build-linux.sh` builds the same programs with cargo-xwin ([docs/LINUX.md](docs/LINUX.md#build-on-linux)).
 
 ## Credits
 
