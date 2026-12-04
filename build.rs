@@ -45,12 +45,14 @@ fn main() {
     // FreeArc's lzma method and FitGirl's lzma2 (xz) are decoded by the LZMA SDK's own decoders
     // (third_party/lzma-sdk-25.01, through src/lzma_sdk.c). The x64 Windows build takes their
     // assembly decode loop (LzmaDecOpt.asm, assembled by ml64); every other target, such as the
-    // i686 cls-host and unarc-host builds of this same library, the C loop. The static C runtime
-    // follows crt-static, like the Rust code.
+    // i686 cls-host and unarc-host builds of this same library, the C loop. So does a build made
+    // on another host (build-linux.sh: cargo-xwin, whose llvm-ml doesn't take the SDK's MASM
+    // syntax). The static C runtime follows crt-static, like the Rust code.
     let sdk = "third_party/lzma-sdk-25.01";
     let mut lzma = cc::Build::new();
     lzma.file("src/lzma_sdk.c").include(format!("{sdk}/C")).warnings(false);
-    if std::env::var("TARGET").as_deref() == Ok("x86_64-pc-windows-msvc") {
+    let on_windows = std::env::var("HOST").is_ok_and(|h| h.contains("windows"));
+    if on_windows && std::env::var("TARGET").as_deref() == Ok("x86_64-pc-windows-msvc") {
         lzma.define("Z7_LZMA_DEC_OPT", None).file(format!("{sdk}/Asm/x86/LzmaDecOpt.asm")).include(format!("{sdk}/Asm/x86"));
     }
     lzma.compile("arcu_lzma_sdk");
